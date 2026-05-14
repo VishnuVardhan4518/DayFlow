@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DayFlow — Daily Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#F7F4EF;--surface:#FFFFFF;--surface2:#F0EDE7;
+  --text:#1A1814;--text2:#6B6760;--text3:#A8A49F;
+  --accent:#2D5016;--accent-light:#E8F0E1;--accent-mid:#4A7C22;
+  --gold:#C8972A;--gold-light:#FBF3E3;
+  --danger:#C0392B;--danger-light:#FDECEA;
+  --blue:#1A4A7A;--blue-light:#E8EFF8;
+  --border:#E2DDD6;
+  --shadow:0 1px 3px rgba(26,24,20,.08),0 4px 16px rgba(26,24,20,.04);
+  --shadow-lg:0 8px 32px rgba(26,24,20,.12);
+  --radius:14px;--radius-sm:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+.app-header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 1px 0 var(--border)}
+.logo{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--text);letter-spacing:-.02em}
+.logo span{color:var(--accent-mid)}
+.date-display{display:flex;flex-direction:column;align-items:center;gap:2px}
+.date-big{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--text);letter-spacing:-.01em}
+.date-small{font-size:.72rem;color:var(--text3);font-weight:400;text-transform:uppercase;letter-spacing:.08em}
+.nav-arrows{display:flex;align-items:center;gap:8px}
+.arrow-btn{width:34px;height:34px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:1rem;transition:all .15s}
+.arrow-btn:hover{background:var(--surface2);border-color:var(--text3)}
+
+/* LAYOUT */
+.main-layout{max-width:980px;margin:0 auto;padding:2rem 1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+
+/* STATS */
+.stats-bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.2rem;box-shadow:var(--shadow);transition:transform .15s}
+.stat-card:hover{transform:translateY(-1px)}
+.stat-num{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--text);line-height:1;margin-bottom:4px}
+.stat-label{font-size:.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:500}
+.stat-card.accent .stat-num{color:var(--accent-mid)}
+.stat-card.gold .stat-num{color:var(--gold)}
+
+/* FOCUS BANNER */
+.focus-banner{grid-column:1/-1;background:linear-gradient(135deg,var(--accent) 0%,var(--accent-mid) 100%);border-radius:var(--radius);padding:1.1rem 1.5rem;display:flex;align-items:center;gap:1rem;color:#fff;box-shadow:0 4px 16px rgba(45,80,22,.25)}
+.focus-icon{font-size:1.5rem}
+.focus-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;opacity:.75;margin-bottom:3px}
+.focus-task-name{font-family:'DM Serif Display',serif;font-size:1.1rem}
+
+/* PANEL */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.panel-header{padding:1.1rem 1.4rem .9rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-title{font-family:'DM Serif Display',serif;font-size:1rem;letter-spacing:-.01em;color:var(--text)}
+.panel-body{padding:1.2rem 1.4rem}
+.add-task-panel,.timeline-panel{grid-column:1/-1}
+
+/* FORM */
+.form-row{display:grid;gap:10px;align-items:end;margin-bottom:10px}
+.form-field label{display:block;font-size:.72rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.form-field input,.form-field select{width:100%;height:42px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;padding:0 12px;outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+.form-field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6760' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;cursor:pointer}
+.form-field input:focus,.form-field select:focus{border-color:var(--accent-mid);box-shadow:0 0 0 3px rgba(74,124,34,.12);background:var(--surface)}
+.add-btn{height:42px;padding:0 20px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .15s,transform .1s;white-space:nowrap;align-self:end}
+.add-btn:hover{background:var(--accent-mid)}
+.add-btn:active{transform:scale(.97)}
+.time-error{font-size:.75rem;color:var(--danger);margin-top:6px;display:none}
+.time-hint{font-size:.75rem;color:var(--text3);margin-top:6px}
+
+/* TASK ITEMS */
+.task-list{display:flex;flex-direction:column;gap:8px}
+.task-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);position:relative;overflow:hidden;transition:opacity .2s}
+.task-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.task-item.q-do::before{background:var(--accent-mid)}
+.task-item.q-schedule::before{background:var(--blue)}
+.task-item.q-delegate::before{background:var(--gold)}
+.task-item.q-eliminate::before{background:var(--danger)}
+.task-item.done{opacity:.5}
+.task-item.done .task-name{text-decoration:line-through;color:var(--text3)}
+.task-check{width:22px;height:22px;border:2px solid var(--border);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;background:var(--surface)}
+.task-check:hover{border-color:var(--accent-mid);background:var(--accent-light)}
+.task-item.done .task-check{background:var(--accent-mid);border-color:var(--accent-mid)}
+.check-icon{display:none}
+.task-item.done .check-icon{display:block}
+.task-info{flex:1;min-width:0}
+.task-name{font-size:.88rem;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-meta{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
+.task-badge{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:20px}
+.badge-do{background:var(--accent-light);color:var(--accent)}
+.badge-schedule{background:var(--blue-light);color:var(--blue)}
+.badge-delegate{background:var(--gold-light);color:var(--gold)}
+.badge-eliminate{background:var(--danger-light);color:var(--danger)}
+.task-time-pill{font-size:.7rem;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2px 8px;color:var(--text2)}
+.task-mins{font-size:.72rem;color:var(--text3)}
+.del-btn{width:26px;height:26px;border:none;background:none;cursor:pointer;color:var(--text3);border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.del-btn:hover{background:var(--danger-light);color:var(--danger)}
+.empty-state{text-align:center;padding:2rem 1rem;color:var(--text3);font-size:.85rem}
+.empty-icon{font-size:2rem;margin-bottom:8px;opacity:.4}
+
+/* TIMELINE */
+.tl-scroll{overflow-y:auto;max-height:600px;padding-right:4px}
+.tl-inner{position:relative}
+.tl-hour-line{position:absolute;display:flex;align-items:flex-start;left:0;right:0;pointer-events:none}
+.tl-hour-lbl{width:72px;flex-shrink:0;text-align:right;padding-right:12px;font-size:.68rem;color:var(--text3);font-weight:500;margin-top:-8px;line-height:1}
+.tl-hour-rule{flex:1;border-top:1px solid var(--border)}
+.tl-half-rule{position:absolute;left:72px;right:0;border-top:1px dashed rgba(226,221,214,.6);pointer-events:none}
+.tl-now{position:absolute;left:72px;right:0;height:2px;background:var(--danger);pointer-events:none;z-index:8}
+.tl-now-dot{position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--danger)}
+.tl-block{position:absolute;border-radius:var(--radius-sm);padding:5px 10px;font-size:.78rem;font-weight:500;overflow:hidden;cursor:default;border:1px solid transparent;transition:filter .15s;z-index:5}
+.tl-block:hover{filter:brightness(.96)}
+.tl-block.q-do{background:var(--accent-light);border-color:rgba(74,124,34,.3);color:var(--accent)}
+.tl-block.q-schedule{background:var(--blue-light);border-color:rgba(26,74,122,.25);color:var(--blue)}
+.tl-block.q-delegate{background:var(--gold-light);border-color:rgba(200,151,42,.3);color:var(--gold)}
+.tl-block.q-eliminate{background:var(--danger-light);border-color:rgba(192,57,43,.25);color:var(--danger)}
+.tl-block.done-block{opacity:.4}
+.tl-block-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tl-block-time{font-size:.65rem;opacity:.8;display:block;margin-top:2px}
+.tl-bdel{position:absolute;top:4px;right:4px;background:none;border:none;cursor:pointer;font-size:.9rem;color:inherit;opacity:.55;padding:0;line-height:1}
+.tl-bdel:hover{opacity:1}
+
+/* TOAST */
+.celebration{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 20px;border-radius:30px;font-size:.85rem;font-weight:500;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.celebration.show{opacity:1}
+
+@media(max-width:700px){
+  .main-layout{grid-template-columns:1fr;padding:1rem;gap:1rem}
+  .add-task-panel,.focus-banner,.timeline-panel,.stats-bar{grid-column:1}
+  .stats-bar{grid-template-columns:1fr 1fr}
+  .app-header{padding:0 1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo">Day<span>Flow</span></div>
+  <div class="date-display">
+    <div class="date-big" id="date-big"></div>
+    <div class="date-small" id="date-small"></div>
+  </div>
+  <div class="nav-arrows">
+    <button class="arrow-btn" onclick="changeDay(-1)">&#8592;</button>
+    <button class="arrow-btn" onclick="changeDay(1)">&#8594;</button>
+  </div>
+</header>
+
+<div class="celebration" id="celebration"></div>
+
+<div class="main-layout">
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-num" id="s-total">0</div><div class="stat-label">Total tasks</div></div>
+    <div class="stat-card accent"><div class="stat-num" id="s-done">0</div><div class="stat-label">Completed</div></div>
+    <div class="stat-card gold"><div class="stat-num" id="s-left">0</div><div class="stat-label">Remaining</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-time">—</div><div class="stat-label">Hours planned</div></div>
+  </div>
+
+  <!-- Focus -->
+  <div class="focus-banner" id="focus-banner" style="display:none">
+    <div class="focus-icon">🎯</div>
+    <div>
+      <div class="focus-label">Start here — do first</div>
+      <div class="focus-task-name" id="focus-task-name"></div>
+    </div>
+  </div>
+
+  <!-- Add Task -->
+  <div class="panel add-task-panel">
+    <div class="panel-header">
+      <div class="panel-title">Add a Task</div>
+      <span style="font-size:.75rem;color:var(--text3)">Set name, time range, then priority</span>
+    </div>
+    <div class="panel-body">
+      <!-- Row 1: name + priority -->
+      <div class="form-row" style="grid-template-columns:1fr 180px;margin-bottom:10px">
+        <div class="form-field">
+          <label>Task name</label>
+          <input type="text" id="task-input" placeholder="What needs to be done?" onkeydown="if(event.key==='Enter')addTask()"/>
+        </div>
+        <div class="form-field">
+          <label>Priority</label>
+          <select id="quad-input">
+            <option value="do">🟢 Do first</option>
+            <option value="schedule">🔵 Schedule</option>
+            <option value="delegate">🟡 Delegate</option>
+            <option value="eliminate">🔴 Drop</option>
+          </select>
+        </div>
+      </div>
+      <!-- Row 2: from, to, duration (readonly), add -->
+      <div class="form-row" style="grid-template-columns:1fr 1fr 110px auto">
+        <div class="form-field">
+          <label>From time</label>
+          <select id="from-time" onchange="onFromChange()"></select>
+        </div>
+        <div class="form-field">
+          <label>To time</label>
+          <select id="to-time" onchange="onToChange()"></select>
+        </div>
+        <div class="form-field">
+          <label>Duration</label>
+          <input type="text" id="dur-display" readonly style="background:var(--surface2);color:var(--text2);cursor:default" placeholder="—"/>
+        </div>
+        <button class="add-btn" onclick="addTask()">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v11M1 6.5h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Add
+        </button>
+      </div>
+      <div class="time-error" id="time-error">⚠ "To time" must be after "From time"</div>
+      <div class="time-hint" id="time-hint">The task will appear in the timeline below with its exact time block</div>
+    </div>
+  </div>
+
+  <!-- Quadrants -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">🟢 Do First</div>
+      <span style="font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.07em">urgent + important</span>
+    </div>
+    <div class="panel-body"><div class="task-list" id="q-do"></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">🔵 Schedule</div>
+      <span style="font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.07em">important, not urgent</span>
+    </div>
+    <div class="panel-body"><div class="task-list" id="q-schedule"></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">🟡 Delegate</div>
+      <span style="font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.07em">urgent, not important</span>
+    </div>
+    <div class="panel-body"><div class="task-list" id="q-delegate"></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">🔴 Drop</div>
+      <span style="font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.07em">neither</span>
+    </div>
+    <div class="panel-body"><div class="task-list" id="q-eliminate"></div></div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="panel timeline-panel">
+    <div class="panel-header">
+      <div class="panel-title">⏰ Daily Timeline</div>
+      <span style="font-size:.72rem;color:var(--text3)">6 AM – 10 PM · tasks shown as blocks</span>
+    </div>
+    <div class="panel-body" style="padding:1rem 1.4rem">
+      <div class="tl-scroll">
+        <div class="tl-inner" id="tl-inner"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── TIME CONFIG ─────────────────────────────────────────────
+const TL_START   = 6 * 60;    // 6:00 AM in minutes
+const TL_END     = 22 * 60;   // 10:00 PM
+const TL_SPAN    = TL_END - TL_START; // 960 min
+const PX_PER_MIN = 1.8;       // pixel height per minute
+const TL_HEIGHT  = TL_SPAN * PX_PER_MIN; // total px
+
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function minsToLabel(m){
+  const h = Math.floor(m/60), min = m%60;
+  const ampm = h < 12 ? 'AM' : 'PM';
+  const h12  = h===0?12:h>12?h-12:h;
+  return min===0 ? `${h12} ${ampm}` : `${h12}:${pad(min)} ${ampm}`;
+}
+
+function minsToVal(m){ return `${pad(Math.floor(m/60))}:${pad(m%60)}`; }
+function valToMins(v){ const [h,m]=v.split(':').map(Number); return h*60+m; }
+
+function durLabel(f,t){
+  const d=t-f; if(d<=0) return '—';
+  const h=Math.floor(d/60),m=d%60;
+  return h&&m?`${h}h ${m}m`:h?`${h}h`:`${m}m`;
+}
+
+// Build 15-min interval options 6 AM – 10 PM
+function buildOpts(){
+  const opts=[];
+  for(let m=TL_START;m<=TL_END;m+=15)
+    opts.push({val:minsToVal(m),label:minsToLabel(m),mins:m});
+  return opts;
+}
+const TIME_OPTS=buildOpts();
+
+function populateSelects(){
+  const fromEl=document.getElementById('from-time');
+  const toEl  =document.getElementById('to-time');
+  const inner =TIME_OPTS.map(o=>`<option value="${o.val}">${o.label}</option>`).join('');
+  fromEl.innerHTML=inner;
+  toEl.innerHTML  =inner;
+  fromEl.value='09:00';
+  toEl.value  ='10:00';
+  syncDuration();
+}
+
+function syncDuration(){
+  const f=valToMins(document.getElementById('from-time').value);
+  const t=valToMins(document.getElementById('to-time').value);
+  const err=document.getElementById('time-error');
+  const hint=document.getElementById('time-hint');
+  const disp=document.getElementById('dur-display');
+  if(t<=f){
+    disp.value='—'; err.style.display='block'; hint.style.display='none';
+  } else {
+    disp.value=durLabel(f,t); err.style.display='none'; hint.style.display='block';
+  }
+}
+
+function onFromChange(){
+  const f=valToMins(document.getElementById('from-time').value);
+  const t=valToMins(document.getElementById('to-time').value);
+  if(t<=f){
+    // auto-bump to 1h after
+    const next=Math.min(f+60,TL_END);
+    document.getElementById('to-time').value=minsToVal(next);
+  }
+  syncDuration();
+}
+function onToChange(){ syncDuration(); }
+
+// ─── STATE ───────────────────────────────────────────────────
+let dayOffset=0, store={};
+const STORAGE_KEY='dayflow_tasks_v1';
+function dayKey(off){ const d=new Date();d.setDate(d.getDate()+off);return d.toISOString().slice(0,10); }
+function getDay(){ return store[dayKey(dayOffset)]||[]; }
+function loadStore(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw) return {};
+    const parsed=JSON.parse(raw);
+    return parsed && typeof parsed==='object' ? parsed : {};
+  } catch(_){
+    return {};
+  }
+}
+function persistStore(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(store));
+}
+function saveDay(arr){
+  store[dayKey(dayOffset)]=arr;
+  persistStore();
+}
+function changeDay(d){ dayOffset+=d; render(); }
+
+// ─── HEADER ──────────────────────────────────────────────────
+function updateHeader(){
+  const d=new Date();d.setDate(d.getDate()+dayOffset);
+  const dn=d.toLocaleDateString('en-IN',{weekday:'long'});
+  const ds=d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const pre=dayOffset===0?'Today · ':dayOffset===1?'Tomorrow · ':dayOffset===-1?'Yesterday · ':'';
+  document.getElementById('date-big').textContent=dn;
+  document.getElementById('date-small').textContent=pre+ds;
+}
+
+// ─── ADD ─────────────────────────────────────────────────────
+function addTask(){
+  const name=document.getElementById('task-input').value.trim();
+  if(!name){document.getElementById('task-input').focus();return;}
+  const quad=document.getElementById('quad-input').value;
+  const fromMins=valToMins(document.getElementById('from-time').value);
+  const toMins  =valToMins(document.getElementById('to-time').value);
+  if(toMins<=fromMins){document.getElementById('time-error').style.display='block';return;}
+  const arr=getDay();
+  arr.push({id:Date.now(),name,quad,fromMins,toMins,done:false});
+  saveDay(arr);
+  document.getElementById('task-input').value='';
+  document.getElementById('task-input').focus();
+  render();
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────
+function toggleDone(id){
+  const arr=getDay().map(t=>t.id===id?{...t,done:!t.done}:t);
+  saveDay(arr);
+  const task=arr.find(t=>t.id===id);
+  if(task&&task.done) toast(`✓ "${task.name}" completed!`);
+  render();
+}
+function deleteTask(id){ saveDay(getDay().filter(t=>t.id!==id)); render(); }
+
+function toast(msg){
+  const el=document.getElementById('celebration');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+// ─── RENDER ──────────────────────────────────────────────────
+const BADGE      ={do:'badge-do',schedule:'badge-schedule',delegate:'badge-delegate',eliminate:'badge-eliminate'};
+const BADGE_LBL  ={do:'Do First',schedule:'Schedule',delegate:'Delegate',eliminate:'Drop'};
+const Q_CLASS    ={do:'q-do',schedule:'q-schedule',delegate:'q-delegate',eliminate:'q-eliminate'};
+const EMPTY_ICON ={do:'📋',schedule:'📅',delegate:'🤝',eliminate:'🗑️'};
+
+function render(){
+  updateHeader();
+  const arr=getDay();
+  const total=arr.length, done=arr.filter(t=>t.done).length;
+  const totalMins=arr.reduce((s,t)=>s+(t.toMins-t.fromMins),0);
+  const h=Math.floor(totalMins/60),m=totalMins%60;
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-done').textContent=done;
+  document.getElementById('s-left').textContent=total-done;
+  document.getElementById('s-time').textContent=totalMins>0?(h>0?(m>0?h+'h '+m+'m':h+'h'):m+'m'):'—';
+
+  const doTasks=arr.filter(t=>t.quad==='do'&&!t.done);
+  const fb=document.getElementById('focus-banner');
+  if(doTasks.length){fb.style.display='flex';document.getElementById('focus-task-name').textContent=doTasks[0].name;}
+  else fb.style.display='none';
+
+  ['do','schedule','delegate','eliminate'].forEach(q=>{
+    const el=document.getElementById('q-'+q);
+    const qt=arr.filter(t=>t.quad===q);
+    if(!qt.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">${EMPTY_ICON[q]}</div>No tasks yet</div>`;return;}
+    el.innerHTML=qt.map(t=>`
+      <div class="task-item ${Q_CLASS[t.quad]} ${t.done?'done':''}">
+        <div class="task-check" onclick="toggleDone(${t.id})">
+          <svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none">
+            <path d="M1 4.5l3 3L10 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="task-info">
+          <div class="task-name">${t.name}</div>
+          <div class="task-meta">
+            <span class="task-badge ${BADGE[t.quad]}">${BADGE_LBL[t.quad]}</span>
+            <span class="task-time-pill">⏱ ${minsToLabel(t.fromMins)} – ${minsToLabel(t.toMins)}</span>
+            <span class="task-mins">${durLabel(t.fromMins,t.toMins)}</span>
+          </div>
+        </div>
+        <button class="del-btn" onclick="deleteTask(${t.id})">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 1l9 9M10 1L1 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>`).join('');
+  });
+
+  renderTimeline(arr);
+}
+
+function renderTimeline(arr){
+  const inner=document.getElementById('tl-inner');
+  inner.style.height=TL_HEIGHT+'px';
+  inner.style.position='relative';
+  let html='';
+
+  // Hour lines + labels
+  for(let m=TL_START;m<=TL_END;m+=60){
+    const y=(m-TL_START)*PX_PER_MIN;
+    html+=`<div class="tl-hour-line" style="top:${y}px">
+      <div class="tl-hour-lbl">${minsToLabel(m)}</div>
+      <div class="tl-hour-rule"></div>
+    </div>`;
+    // 30-min dashed
+    if(m<TL_END){
+      const y2=(m+30-TL_START)*PX_PER_MIN;
+      html+=`<div class="tl-half-rule" style="top:${y2}px"></div>`;
+    }
+  }
+
+  // Current time line (today only)
+  if(dayOffset===0){
+    const now=new Date();
+    const nowM=now.getHours()*60+now.getMinutes();
+    if(nowM>=TL_START&&nowM<=TL_END){
+      const ny=(nowM-TL_START)*PX_PER_MIN;
+      html+=`<div class="tl-now" style="top:${ny}px"><div class="tl-now-dot"></div></div>`;
+    }
+  }
+
+  // Overlap detection: sort by start, assign to columns
+  const sorted=[...arr].sort((a,b)=>a.fromMins-b.fromMins);
+  const cols=[];
+  sorted.forEach(task=>{
+    let placed=false;
+    for(let ci=0;ci<cols.length;ci++){
+      if(cols[ci][cols[ci].length-1].toMins<=task.fromMins){
+        cols[ci].push(task); placed=true; break;
+      }
+    }
+    if(!placed) cols.push([task]);
+  });
+
+  const nCols=cols.length||1;
+  cols.forEach((col,ci)=>{
+    col.forEach(task=>{
+      const cf=Math.max(task.fromMins,TL_START);
+      const ct=Math.min(task.toMins,TL_END);
+      if(ct<=cf) return;
+      const y=(cf-TL_START)*PX_PER_MIN;
+      const blockH=Math.max((ct-cf)*PX_PER_MIN,22);
+      // left and width as calc strings using % of the track (track = 100% - 72px label)
+      const colLeft=`calc(72px + (100% - 76px) / ${nCols} * ${ci} + 3px)`;
+      const colW   =`calc((100% - 76px) / ${nCols} - 6px)`;
+      const qc=Q_CLASS[task.quad];
+      const timeStr=`${minsToLabel(task.fromMins)} – ${minsToLabel(task.toMins)}`;
+      html+=`<div class="tl-block ${qc} ${task.done?'done-block':''}"
+        style="top:${y}px;height:${blockH}px;left:${colLeft};width:${colW}"
+        title="${task.name} · ${timeStr}">
+        <span class="tl-block-name" style="${task.done?'text-decoration:line-through':''}">${task.name}</span>
+        ${blockH>=34?`<span class="tl-block-time">${timeStr}</span>`:''}
+        <button class="tl-bdel" onclick="deleteTask(${task.id})">×</button>
+      </div>`;
+    });
+  });
+
+  inner.innerHTML=html;
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+store=loadStore();
+populateSelects();
+render();
+setInterval(()=>{if(dayOffset===0)render();},60000);
+</script>
+</body>
+</html>
